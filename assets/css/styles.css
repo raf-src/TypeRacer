@@ -1,0 +1,103 @@
+/* =========================================
+   Global Styles & Variables
+   ========================================= */
+:root {
+    --primary-orange: #ff8400;
+    --bg-light: #f8f9fa;
+    --text-dark: #212529;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+/* =========================================
+   Header Banner
+   ========================================= */
+.hero-header {
+    background-color: var(--primary-orange);
+    color: #ffffff;
+}
+
+.brand-title {
+    font-family: 'Alegreya', serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: 0.5px;
+}
+
+.instructions-btn {
+    font-weight: 600;
+    color: var(--text-dark);
+    border-radius: 6px;
+    border: none;
+}
+
+.instructions-btn:hover {
+    background-color: #f1f1f1;
+    color: var(--text-dark);
+}
+
+/* =========================================
+   Typing Test Controls & Boxes
+   ========================================= */
+.prompt-label {
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+/* White box showing the target sentence */
+.sample-box {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+/* Textarea where the user types */
+.typing-area {
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    resize: vertical;
+}
+
+.typing-area:focus {
+    border-color: var(--primary-orange);
+    box-shadow: 0 0 0 0.2rem rgba(255, 132, 0, 0.25);
+}
+
+/* Start, Stop, Retry Buttons */
+.btn-action {
+    background-color: #ffffff;
+    color: var(--text-dark);
+    border: 2px solid var(--primary-orange);
+    border-radius: 6px;
+    padding: 0.45rem 1.35rem;
+    font-weight: 600;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-action:hover,
+.btn-action:focus {
+    background-color: var(--primary-orange);
+    color: #ffffff;
+}
+
+/* =========================================
+   Results Card with Orange Glow
+   ========================================= */
+.results-card {
+    background-color: #ffffff;
+    border: 1px solid rgba(255, 132, 0, 0.4);
+    border-radius: 12px;
+    /* Soft orange outer glow matching the mockup */
+    box-shadow: 0 0 12px rgba(255, 132, 0, 0.45);
+}
+
+.results-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
