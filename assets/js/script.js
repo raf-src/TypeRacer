@@ -55,12 +55,7 @@ function formatLevel(level) {
 function loadPromptForLevel(level) {
     const pool = PROMPTS[level] || PROMPTS.easy;
     currentPrompt = pool[Math.floor(Math.random() * pool.length)];
-
-    // Wrap each word so we can style individual words in real time
-    sampleTextEl.innerHTML = currentPrompt
-        .split(" ")
-        .map((word, index) => `<span class="word" data-index="${index}">${word}</span>`)
-        .join(" ");
+    renderSampleWords(currentPrompt);
 }
 
 // Update best WPM display for each difficulty
@@ -92,30 +87,6 @@ function calculateWpm(correctWords, seconds) {
     return Math.round((correctWords / seconds) * 60);
 }
 
-// Highlight typed words in blue (correct) or red (incorrect) as the user types
-function highlightWords() {
-    const wordSpans = sampleTextEl.querySelectorAll(".word");
-    const targetWords = currentPrompt.split(" ");
-    const rawTypedWords = userInputEl.value.split(/\s+/);
-    const hasTrailingSpace = /\s$/.test(userInputEl.value);
-    const completedCount = hasTrailingSpace
-        ? rawTypedWords.filter(Boolean).length
-        : Math.max(0, rawTypedWords.filter(Boolean).length - 1);
-
-    wordSpans.forEach((span, idx) => {
-        span.classList.remove("word-correct", "word-incorrect");
-
-        const isLastWord = idx === targetWords.length - 1 && rawTypedWords[idx] === targetWords[idx];
-        if (idx < completedCount || isLastWord) {
-            if (rawTypedWords[idx] === targetWords[idx]) {
-                span.classList.add("word-correct");
-            } else {
-                span.classList.add("word-incorrect");
-            }
-        }
-    });
-}
-
 // Start the test, record start timestamp, and toggle button states
 function startTest() {
     const level = difficultySelect.value;
@@ -141,7 +112,7 @@ function stopTest() {
     if (!isRunning || startTimeMs === null) return;
 
     const endTimeMs = performance.now();
-    elapsedSeconds = Number(((endTimeMs - startTimeMs) / 1000).toFixed(2));
+    elapsedSeconds = (endTimeMs - startTimeMs) / 1000;
     isRunning = false;
 
     startBtn.disabled = false;
@@ -199,8 +170,50 @@ function init() {
     startBtn.addEventListener("click", startTest);
     stopBtn.addEventListener("click", stopTest);
     retryBtn.addEventListener("click", retryTest);
-    userInputEl.addEventListener("input", highlightWords);
+    userInputEl.addEventListener("input", updateTypingAccuracyFeedback);
     difficultySelect.addEventListener("change", handleDifficultyChange);
+}
+
+// Ensure sample text is wrapped in individual word spans for live styling
+function renderSampleWords(text) {
+    sampleTextEl.innerHTML = text
+        .split(" ")
+        .map((word, index) => `<span class="word" data-index="${index}">${word}</span>`)
+        .join(" ");
+}
+
+// Update real-time word feedback (blue = match, red = mismatch) as the user types
+function updateTypingAccuracyFeedback() {
+    const wordSpans = sampleTextEl.querySelectorAll(".word");
+    if (wordSpans.length === 0) {
+        renderSampleWords(currentPrompt);
+    }
+
+    const activeSpans = sampleTextEl.querySelectorAll(".word");
+    const targetWords = currentPrompt.split(" ");
+    const rawValue = userInputEl.value;
+    const typedTokens = rawValue.trim() ? rawValue.trim().split(/\s+/) : [];
+    const endsWithSpace = /\s$/.test(rawValue);
+
+    // A word is considered completed once followed by a space, or when typing the final word
+    const completedWordsCount = endsWithSpace
+        ? typedTokens.length
+        : Math.max(0, typedTokens.length - 1);
+
+    activeSpans.forEach((span, index) => {
+        span.classList.remove("word-correct", "word-incorrect");
+
+        const isFinalWordAttempt = index === targetWords.length - 1 && typedTokens.length === targetWords.length;
+        const shouldEvaluate = index < completedWordsCount || isFinalWordAttempt;
+
+        if (shouldEvaluate && typedTokens[index] !== undefined) {
+            if (typedTokens[index] === targetWords[index]) {
+                span.classList.add("word-correct");
+            } else {
+                span.classList.add("word-incorrect");
+            }
+        }
+    });
 }
 
 init();
