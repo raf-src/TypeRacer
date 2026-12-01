@@ -28,9 +28,8 @@ const bestWpmByLevel = {
 const difficultySelect = document.getElementById("difficulty-select");
 const sampleTextEl = document.getElementById("sample-text");
 const userInputEl = document.getElementById("user-input");
-const startBtn = document.getElementById("start-btn");
-const stopBtn = document.getElementById("stop-btn");
 const retryBtn = document.getElementById("retry-btn");
+const stopBtn = document.getElementById("stop-btn");
 
 const resultLevelEl = document.getElementById("result-level");
 const resultTimeEl = document.getElementById("result-time");
@@ -45,6 +44,7 @@ let currentPrompt = "";
 let startTimeMs = null;
 let elapsedSeconds = 0;
 let isRunning = false;
+let timerInterval = null;
 
 // Format level key ("easy") to display label ("Easy")
 function formatLevel(level) {
@@ -89,34 +89,35 @@ function calculateWpm(correctWords, seconds) {
 
 // Start the test, record start timestamp, and toggle button states
 function startTest() {
+    if (isRunning) return;
+
     const level = difficultySelect.value;
 
-    loadPromptForLevel(level);
     startTimeMs = performance.now();
     elapsedSeconds = 0;
     isRunning = true;
 
-    startBtn.disabled = true;
-    stopBtn.disabled = false;
-    userInputEl.disabled = false;
-    userInputEl.value = "";
-    userInputEl.focus();
-
     resultLevelEl.textContent = formatLevel(level);
     resultTimeEl.textContent = "0.00s";
     resultWpmEl.textContent = "0";
+
+    timerInterval = setInterval(() => {
+        elapsedSeconds = (performance.now() - startTimeMs) / 1000;
+        resultTimeEl.textContent = `${elapsedSeconds.toFixed(2)}s`;
+    }, 50);
 }
 
 // Stop the test, calculate elapsed time to 2 decimal places, and display level, time, and WPM
 function stopTest() {
     if (!isRunning || startTimeMs === null) return;
 
+    clearInterval(timerInterval);
+    timerInterval = null;
+
     const endTimeMs = performance.now();
     elapsedSeconds = (endTimeMs - startTimeMs) / 1000;
     isRunning = false;
 
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
     userInputEl.disabled = true;
 
     const level = difficultySelect.value;
@@ -135,20 +136,34 @@ function stopTest() {
 
 // Reset test on the same difficulty level and start fresh
 function retryTest() {
-    startTest();
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    isRunning = false;
+    startTimeMs = null;
+    elapsedSeconds = 0;
+    userInputEl.disabled = false;
+    userInputEl.value = "";
+
+    // Keep the existing prompt and result resets.
+    const level = difficultySelect.value;
+    resultLevelEl.textContent = formatLevel(level);
+    resultTimeEl.textContent = "0.00s";
+    resultWpmEl.textContent = "0";
 }
 
 // Reset test state when switching difficulty level
 function handleDifficultyChange() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
     isRunning = false;
     startTimeMs = null;
     elapsedSeconds = 0;
-
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-    userInputEl.disabled = true;
+    userInputEl.disabled = false;
     userInputEl.value = "";
 
+    // Keep the existing prompt and result resets.
     const level = difficultySelect.value;
     loadPromptForLevel(level);
     resultLevelEl.textContent = formatLevel(level);
@@ -158,20 +173,23 @@ function handleDifficultyChange() {
 
 // Initial setup on page load
 function init() {
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-    userInputEl.disabled = true;
+    userInputEl.disabled = false;
 
     loadPromptForLevel(difficultySelect.value);
     resultLevelEl.textContent = formatLevel(difficultySelect.value);
     resultTimeEl.textContent = "0.00s";
     updateBestResultsUI();
 
-    startBtn.addEventListener("click", startTest);
-    stopBtn.addEventListener("click", stopTest);
     retryBtn.addEventListener("click", retryTest);
-    userInputEl.addEventListener("input", updateTypingAccuracyFeedback);
+    userInputEl.addEventListener("input", handleUserInput);
+    userInputEl.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            stopTest();
+        }
+    });
     difficultySelect.addEventListener("change", handleDifficultyChange);
+    stopBtn.addEventListener("click", stopTest);
 }
 
 // Ensure sample text is wrapped in individual word spans for live styling
@@ -214,6 +232,13 @@ function updateTypingAccuracyFeedback() {
             }
         }
     });
+}
+
+function handleUserInput() {
+    if (!isRunning && userInputEl.value.length > 0) {
+        startTest();
+    }
+    updateTypingAccuracyFeedback();
 }
 
 init();

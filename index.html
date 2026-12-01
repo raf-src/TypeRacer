@@ -61,14 +61,17 @@
                 <!-- User Typing Input Area -->
                 <div class="mb-4">
                     <label for="user-input" class="visually-hidden">Type the sample text here</label>
-                    <textarea id="user-input" class="form-control typing-area" rows="5" placeholder="Click the start button to begin the test"></textarea>
+                    <textarea id="user-input" class="form-control typing-area" rows="5" placeholder="Start typing to begin; press Enter to finish"></textarea>
                 </div>
 
                 <!-- Start, Stop, Retry Action Buttons -->
                 <div class="d-flex justify-content-center gap-3">
                     <button type="button" id="start-btn" class="btn btn-action">Start</button>
                     <button type="button" id="stop-btn" class="btn btn-action">Stop</button>
-                    <button type="button" id="retry-btn" class="btn btn-action">Retry</button>
+                    <!-- Retry Action Button -->
+                    <div class="d-flex justify-content-center">
+                        <button type="button" id="retry-btn" class="btn btn-action">Retry</button>
+                    </div>
                 </div>
 
             </section>
@@ -78,7 +81,7 @@
                 <div class="results-card text-center p-4">
                     <h2 class="results-title mb-3">Results</h2>
                     <p class="mb-2">Level: <span id="result-level">Easy</span></p>
-                    <p class="mb-2">Time: <span id="result-time">0s</span></p>
+                    <p class="mb-2">Time: <span id="result-time">0.00s</span></p>
                     <p class="mb-0">WPM: <span id="result-wpm">0</span></p>
 
                     <hr class="my-3">
@@ -108,11 +111,11 @@
                 </div>
                 <div class="modal-body">
                     <ol class="mb-0">
-                        <li class="mb-2">Choose your preferred difficulty level from the dropdown menu.</li>
-                        <li class="mb-2">Click the <strong>Start</strong> button to begin the timer.</li>
-                        <li class="mb-2">Type the displayed sentence accurately into the text box.</li>
-                        <li>Click <strong>Stop</strong> when finished to view your time and WPM, or <strong>Retry</strong> to reset.</li>
-                    </ol>
+    <li class="mb-2">Choose a difficulty level.</li>
+    <li class="mb-2">Click the typing box and start typing; the timer starts with your first keystroke.</li>
+    <li class="mb-2">Press Enter in the typing box to stop and see your time and WPM.</li>
+    <li>Click <strong>Retry</strong> to clear your typing, reset the timer, and load a prompt for another attempt.</li>
+</ol>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-action" data-bs-dismiss="modal">Got it!</button>
