@@ -42,7 +42,7 @@ const bestHardEl = document.getElementById("best-hard");
 
 // Test state variables
 let currentPrompt = "";
-let timerInterval = null;
+let startTimeMs = null;
 let elapsedSeconds = 0;
 let isRunning = false;
 
@@ -84,7 +84,7 @@ function countCorrectWords() {
     return correctCount;
 }
 
-// Calculate WPM from correctly typed words and elapsed seconds
+// Calculate WPM from correctly typed words and elapsed seconds, rounded to a whole number
 function calculateWpm(correctWords, seconds) {
     if (seconds <= 0 || correctWords <= 0) {
         return 0;
@@ -96,7 +96,6 @@ function calculateWpm(correctWords, seconds) {
 function highlightWords() {
     const wordSpans = sampleTextEl.querySelectorAll(".word");
     const targetWords = currentPrompt.split(" ");
-    // Keep trailing space handling clean while checking completed/active words
     const rawTypedWords = userInputEl.value.split(/\s+/);
     const hasTrailingSpace = /\s$/.test(userInputEl.value);
     const completedCount = hasTrailingSpace
@@ -106,7 +105,6 @@ function highlightWords() {
     wordSpans.forEach((span, idx) => {
         span.classList.remove("word-correct", "word-incorrect");
 
-        // Only color words once the user moves past them (or finishes the last word)
         const isLastWord = idx === targetWords.length - 1 && rawTypedWords[idx] === targetWords[idx];
         if (idx < completedCount || isLastWord) {
             if (rawTypedWords[idx] === targetWords[idx]) {
@@ -118,35 +116,36 @@ function highlightWords() {
     });
 }
 
-// Start the typing test and live timer
+// Start the test, record start timestamp, and toggle button states
 function startTest() {
     const level = difficultySelect.value;
-    clearInterval(timerInterval);
 
     loadPromptForLevel(level);
+    startTimeMs = performance.now();
     elapsedSeconds = 0;
     isRunning = true;
 
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
     userInputEl.disabled = false;
     userInputEl.value = "";
     userInputEl.focus();
 
     resultLevelEl.textContent = formatLevel(level);
-    resultTimeEl.textContent = "0s";
+    resultTimeEl.textContent = "0.00s";
     resultWpmEl.textContent = "0";
-
-    timerInterval = setInterval(() => {
-        elapsedSeconds++;
-        resultTimeEl.textContent = `${elapsedSeconds}s`;
-    }, 1000);
 }
 
-// Stop the typing test, lock input, and display final stats + best WPM
+// Stop the test, calculate elapsed time to 2 decimal places, and display level, time, and WPM
 function stopTest() {
-    if (!isRunning) return;
+    if (!isRunning || startTimeMs === null) return;
 
-    clearInterval(timerInterval);
+    const endTimeMs = performance.now();
+    elapsedSeconds = Number(((endTimeMs - startTimeMs) / 1000).toFixed(2));
     isRunning = false;
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
     userInputEl.disabled = true;
 
     const level = difficultySelect.value;
@@ -154,7 +153,7 @@ function stopTest() {
     const wpm = calculateWpm(correctWords, elapsedSeconds);
 
     resultLevelEl.textContent = formatLevel(level);
-    resultTimeEl.textContent = `${elapsedSeconds}s`;
+    resultTimeEl.textContent = `${elapsedSeconds.toFixed(2)}s`;
     resultWpmEl.textContent = String(wpm);
 
     if (wpm > bestWpmByLevel[level]) {
@@ -168,32 +167,40 @@ function retryTest() {
     startTest();
 }
 
+// Reset test state when switching difficulty level
+function handleDifficultyChange() {
+    isRunning = false;
+    startTimeMs = null;
+    elapsedSeconds = 0;
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+    userInputEl.disabled = true;
+    userInputEl.value = "";
+
+    const level = difficultySelect.value;
+    loadPromptForLevel(level);
+    resultLevelEl.textContent = formatLevel(level);
+    resultTimeEl.textContent = "0.00s";
+    resultWpmEl.textContent = "0";
+}
+
 // Initial setup on page load
 function init() {
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
     userInputEl.disabled = true;
+
     loadPromptForLevel(difficultySelect.value);
     resultLevelEl.textContent = formatLevel(difficultySelect.value);
+    resultTimeEl.textContent = "0.00s";
     updateBestResultsUI();
 
     startBtn.addEventListener("click", startTest);
     stopBtn.addEventListener("click", stopTest);
     retryBtn.addEventListener("click", retryTest);
     userInputEl.addEventListener("input", highlightWords);
-
-    // Update displayed prompt and level label when difficulty changes before/between runs
-    difficultySelect.addEventListener("change", () => {
-        clearInterval(timerInterval);
-        isRunning = false;
-        userInputEl.disabled = true;
-        userInputEl.value = "";
-        elapsedSeconds = 0;
-
-        const level = difficultySelect.value;
-        loadPromptForLevel(level);
-        resultLevelEl.textContent = formatLevel(level);
-        resultTimeEl.textContent = "0s";
-        resultWpmEl.textContent = "0";
-    });
+    difficultySelect.addEventListener("change", handleDifficultyChange);
 }
 
 init();
